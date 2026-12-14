@@ -9,5 +9,8 @@
 .cxx
 local.properties
 app/build
+/dist
+/keystore
+keystore.properties
 *.log
 *.hprof

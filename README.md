@@ -65,6 +65,28 @@ gradlew.bat installDebug
 
 The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
+### Release APK
+
+```bash
+gradlew.bat assembleRelease
+```
+
+This produces a signed, installable APK at
+`app/build/outputs/apk/release/app-release.apk`. Signing is configured from a local,
+git-ignored `keystore.properties`:
+
+```properties
+storeFile=keystore/envelopex-release.jks
+storePassword=...
+keyAlias=envelopex
+keyPassword=...
+```
+
+The keystore itself (`keystore/`) and `keystore.properties` are never committed. If the
+properties file is missing, the release build falls back to the debug signing key so the
+project still builds; such an APK is fine for local testing but must not be distributed.
+Keep the keystore safe — Android only accepts updates signed with the same key.
+
 Unit tests (pure Kotlin, no device needed):
 
 ```bash

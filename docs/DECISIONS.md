@@ -129,6 +129,16 @@ deviations from the spec and why.
 - Compose UI tests are not included because no emulator is guaranteed here; the pay flow
   is kept in small, testable pure functions and ViewModels.
 
+## Release signing
+
+- A local PKCS12 keystore (`keystore/envelopex-release.jks`) signs release builds.
+  Credentials live in a git-ignored `keystore.properties`; neither the keystore nor the
+  passwords are committed.
+- Without `keystore.properties`, `assembleRelease` falls back to the debug signing key so
+  contributors can still build. Such an APK is only for local testing.
+- R8/minification is disabled for the first release so the test build matches the debug
+  behaviour. Before publishing, enable `isMinifyEnabled` and verify the keep rules.
+
 ## Other
 
 - Package name is `com.mani.envelopex` as specified. App display name stays EnvelopeX.
