@@ -132,6 +132,8 @@ deviations from the spec and why.
 ## Other
 
 - Package name is `com.mani.envelopex` as specified. App display name stays EnvelopeX.
+- Permissions are `CAMERA` (QR scanning) and `USE_BIOMETRIC` (app lock). There is no
+  `INTERNET` permission and no storage permission.
 - No hardcoded UI strings; all user-visible text is in `res/values/strings.xml`.
 - The app is portrait-friendly but not locked to portrait; layouts are responsive.
 - Edge-to-edge is enabled with `enableEdgeToEdge()`; insets are consumed by scaffolds.
