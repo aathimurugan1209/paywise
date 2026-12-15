@@ -2,6 +2,7 @@ package com.mani.envelopex.ui.navigation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -24,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -89,6 +91,7 @@ fun EnvelopeXNavHost() {
         bottomBar = {
             if (showBottomBar) {
                 NavigationBar(
+                    modifier = Modifier.padding(horizontal = 8.dp),
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 ) {
                     bottomDestinations.forEach { destination ->
@@ -127,7 +130,14 @@ fun EnvelopeXNavHost() {
                                     )
                                 }
                             },
-                            label = { Text(stringResource(destination.label)) },
+                            label = {
+                                Text(
+                                    text = stringResource(destination.label),
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            },
                             colors = NavigationBarItemDefaults.colors(
                                 indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                             ),
@@ -140,7 +150,9 @@ fun EnvelopeXNavHost() {
         NavHost(
             navController = navController,
             startDestination = Routes.HOME,
-            modifier = Modifier.padding(innerPadding),
+            modifier = Modifier
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding),
         ) {
             composable(Routes.HOME) {
                 HomeScreen(

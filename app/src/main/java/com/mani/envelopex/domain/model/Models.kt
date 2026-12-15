@@ -21,6 +21,8 @@ data class Envelope(
     val monthlyLimitPaise: Long,
     val sortOrder: Int,
     val isActive: Boolean,
+    /** When false (e.g. Savings, Rent/Bills) this envelope is left out of safe-to-spend. */
+    val countsTowardDailySpend: Boolean = true,
 )
 
 data class MonthCycle(
@@ -148,8 +150,23 @@ data class MonthSnapshot(
 
     val daysLeft: Int = DateUtils.daysLeftInMonth(cycle.yearMonth, referenceDate)
 
+    /** Active envelopes that count toward everyday spending (excludes Savings, Rent/Bills, etc.). */
+    val spendableEnvelopeBalances: List<EnvelopeBalance>
+        get() = activeEnvelopeBalances.filter { it.envelope.countsTowardDailySpend }
+
+    val spendableBalancePaise: Long
+        get() = spendableEnvelopeBalances.sumOf { it.balancePaise }
+
+    /**
+     * Safe to spend per day is derived only from the remaining balances of spendable
+     * envelopes and rounded to a whole rupee.
+     */
     val safeToSpendPerDayPaise: Long
-        get() = if (daysLeft <= 0) 0L else (totalRemainingPaise.coerceAtLeast(0L) / daysLeft)
+        get() = if (daysLeft <= 0) {
+            0L
+        } else {
+            Money.roundToRupee(spendableBalancePaise.coerceAtLeast(0L) / daysLeft)
+        }
 
     val hasSpending: Boolean get() = totalSpentPaise > 0L
 
@@ -183,6 +200,7 @@ data class EnvelopeDraft(
     val icon: String,
     val colorHex: String,
     val allocationPaise: Long,
+    val countsTowardDailySpend: Boolean = true,
 )
 
 data class DashboardSummary(

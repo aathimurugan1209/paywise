@@ -214,6 +214,7 @@ class OnboardingViewModel(private val container: AppContainer) : ViewModel() {
                             icon = it.icon,
                             colorHex = it.colorHex,
                             allocationPaise = it.amountPaise,
+                            countsTowardDailySpend = it.key != "savings" && it.key != "rent",
                         )
                     },
                     rolloverRule = current.rolloverRule,

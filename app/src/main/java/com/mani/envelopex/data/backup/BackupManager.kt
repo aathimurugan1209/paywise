@@ -28,7 +28,7 @@ data class BackupFile(
 ) {
     companion object {
         const val FORMAT = "envelopex-backup"
-        const val VERSION = 1
+        const val VERSION = 2
     }
 }
 
@@ -88,6 +88,18 @@ class BackupManager(
             throw IllegalArgumentException("Invalid backup file", error)
         }
         validate(backup)
+        // Version 1 backups predate the per-envelope daily-spend flag, so apply the
+        // same defaults as MIGRATION_1_2: Savings and Rent/Bills are excluded.
+        val envelopes = if (backup.version < 2) {
+            backup.envelopes.map { entity ->
+                val nonSpendable = entity.icon == "savings" ||
+                    entity.name.equals("Savings", ignoreCase = true) ||
+                    entity.name.equals("Rent/Bills", ignoreCase = true)
+                if (nonSpendable) entity.copy(countsTowardDailySpend = false) else entity
+            }
+        } else {
+            backup.envelopes
+        }
         db.withTransaction {
             db.transferDao().clear()
             db.expenseDao().clear()
@@ -95,7 +107,7 @@ class BackupManager(
             db.monthCycleDao().clear()
             db.envelopeDao().clear()
 
-            if (backup.envelopes.isNotEmpty()) db.envelopeDao().insertAll(backup.envelopes)
+            if (envelopes.isNotEmpty()) db.envelopeDao().insertAll(envelopes)
             if (backup.cycles.isNotEmpty()) {
                 backup.cycles.forEach { db.monthCycleDao().insert(it) }
             }

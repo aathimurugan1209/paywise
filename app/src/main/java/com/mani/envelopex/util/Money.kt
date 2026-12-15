@@ -137,6 +137,12 @@ object Money {
         return "$builder,$lastThree"
     }
 
+    /** Rounds paise to the nearest whole rupee (half-up), returning paise in multiples of 100. */
+    fun roundToRupee(paise: Long): Long {
+        val sign = if (paise < 0L) -1L else 1L
+        return sign * ((abs(paise) + 50L) / 100L) * 100L
+    }
+
     /** Percentage of [part] in [total], rounded to a whole number, clamped 0..999. */
     fun percent(part: Long, total: Long): Int {
         if (total <= 0L) return 0

@@ -29,7 +29,7 @@ abstract class EnvelopeXDatabase : RoomDatabase() {
     abstract fun transferDao(): TransferDao
 
     companion object {
-        const val VERSION = 1
+        const val VERSION = 2
         const val NAME = "envelopex.db"
 
         fun build(context: Context): EnvelopeXDatabase =
@@ -57,5 +57,23 @@ abstract class EnvelopeXDatabase : RoomDatabase() {
  * ```
  */
 object DatabaseMigrations {
-    val ALL: Array<androidx.room.migration.Migration> = emptyArray()
+
+    /**
+     * Adds the per-envelope "counts toward daily spend" flag. Existing Savings and
+     * Rent/Bills envelopes are excluded from safe-to-spend; everything else is included.
+     */
+    val MIGRATION_1_2 = object : androidx.room.migration.Migration(1, 2) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "ALTER TABLE `envelopes` ADD COLUMN `countsTowardDailySpend` INTEGER NOT NULL DEFAULT 1"
+            )
+            db.execSQL(
+                "UPDATE `envelopes` SET `countsTowardDailySpend` = 0 " +
+                    "WHERE `icon` = 'savings' OR LOWER(`name`) = 'savings' " +
+                    "OR LOWER(`name`) = 'rent/bills'"
+            )
+        }
+    }
+
+    val ALL: Array<androidx.room.migration.Migration> = arrayOf(MIGRATION_1_2)
 }

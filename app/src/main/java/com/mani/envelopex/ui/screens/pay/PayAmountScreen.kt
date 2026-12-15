@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -16,14 +18,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -41,6 +42,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mani.envelopex.R
@@ -114,14 +117,7 @@ fun PayAmountScreen(
                         },
                         state.request?.payeeName ?: stringResource(R.string.pay_payee_unknown),
                     ),
-                    trailing = {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                Icons.Rounded.Close,
-                                contentDescription = stringResource(R.string.common_close),
-                            )
-                        }
-                    },
+                    onBack = onBack,
                 )
                 Column(Modifier.padding(horizontal = Spacing.screen)) {
                     PayeeCard(state)
@@ -343,34 +339,76 @@ private fun ConfirmPaymentDialog(
     onNo: () -> Unit,
     onNotSure: () -> Unit,
 ) {
-    androidx.compose.material3.AlertDialog(
-        onDismissRequest = onNotSure,
-        title = { Text(stringResource(R.string.pay_confirm_title)) },
-        text = {
-            Text(
-                text = stringResource(
-                    R.string.pay_confirm_body,
-                    Money.format(amountPaise),
-                    envelopeName,
-                ),
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = onYes) {
-                Text(stringResource(R.string.pay_confirm_yes))
-            }
-        },
-        dismissButton = {
-            Column {
-                TextButton(onClick = onNo) {
-                    Text(stringResource(R.string.pay_confirm_no))
+    Dialog(
+        onDismissRequest = {},
+        properties = DialogProperties(
+            dismissOnBackPress = false,
+            dismissOnClickOutside = false,
+            usePlatformDefaultWidth = false,
+        ),
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.BottomCenter,
+        ) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                tonalElevation = 2.dp,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 24.dp)
+                        .padding(top = 24.dp, bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.pay_confirm_title),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = stringResource(
+                            R.string.pay_confirm_body,
+                            Money.format(amountPaise),
+                            envelopeName,
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Button(
+                        onClick = onYes,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 52.dp),
+                    ) {
+                        Text(stringResource(R.string.pay_confirm_yes))
+                    }
+                    OutlinedButton(
+                        onClick = onNo,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 52.dp),
+                    ) {
+                        Text(stringResource(R.string.pay_confirm_no))
+                    }
+                    TextButton(
+                        onClick = onNotSure,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp),
+                    ) {
+                        Text(stringResource(R.string.pay_confirm_not_sure))
+                    }
                 }
-                TextButton(onClick = onNotSure) {
-                    Text(stringResource(R.string.pay_confirm_not_sure))
-                }
             }
-        },
-    )
+        }
+    }
 }
 
 @Composable

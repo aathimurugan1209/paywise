@@ -154,6 +154,7 @@ class EnvelopeRepository(private val db: EnvelopeXDatabase) {
                     monthlyLimit = draft.allocationPaise,
                     sortOrder = index,
                     isActive = true,
+                    countsTowardDailySpend = draft.countsTowardDailySpend,
                 )
             )
             if (draft.allocationPaise != 0L) {
@@ -345,6 +346,7 @@ class EnvelopeRepository(private val db: EnvelopeXDatabase) {
         colorHex: String,
         monthlyLimitPaise: Long,
         initialAllocationPaise: Long = 0L,
+        countsTowardDailySpend: Boolean = true,
     ): Long = db.withTransaction {
         val sortOrder = db.envelopeDao().maxSortOrder() + 1
         val id = db.envelopeDao().insert(
@@ -355,6 +357,7 @@ class EnvelopeRepository(private val db: EnvelopeXDatabase) {
                 monthlyLimit = monthlyLimitPaise,
                 sortOrder = sortOrder,
                 isActive = true,
+                countsTowardDailySpend = countsTowardDailySpend,
             )
         )
         val cycleId = db.monthCycleDao().getLatest()?.id
@@ -379,6 +382,7 @@ class EnvelopeRepository(private val db: EnvelopeXDatabase) {
         colorHex: String,
         monthlyLimitPaise: Long,
         updateCurrentAllocation: Boolean,
+        countsTowardDailySpend: Boolean,
     ) {
         db.withTransaction {
             val existing = db.envelopeDao().getById(envelopeId) ?: return@withTransaction
@@ -388,6 +392,7 @@ class EnvelopeRepository(private val db: EnvelopeXDatabase) {
                     icon = icon,
                     colorHex = colorHex,
                     monthlyLimit = monthlyLimitPaise,
+                    countsTowardDailySpend = countsTowardDailySpend,
                 )
             )
             if (updateCurrentAllocation) {

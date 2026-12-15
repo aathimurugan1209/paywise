@@ -43,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -474,23 +475,39 @@ private fun BreakdownTable(snapshot: MonthSnapshot, modifier: Modifier = Modifie
         ),
     ) {
         Column {
-            Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+            Row(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
                     text = stringResource(R.string.reports_table_envelope),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1.4f),
+                    maxLines = 1,
+                    modifier = Modifier.weight(1.2f),
+                )
+                Text(
+                    text = stringResource(R.string.reports_allocated),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.weight(1f),
                 )
                 Text(
                     text = stringResource(R.string.reports_spent),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    textAlign = TextAlign.End,
                     modifier = Modifier.weight(1f),
                 )
                 Text(
                     text = stringResource(R.string.reports_balance),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    textAlign = TextAlign.End,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -499,10 +516,10 @@ private fun BreakdownTable(snapshot: MonthSnapshot, modifier: Modifier = Modifie
                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
                 )
                 Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Row(Modifier.weight(1.4f), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.weight(1.2f), verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             modifier = Modifier
                                 .size(8.dp)
@@ -511,7 +528,7 @@ private fun BreakdownTable(snapshot: MonthSnapshot, modifier: Modifier = Modifie
                                     RoundedCornerShape(2.dp),
                                 ),
                         )
-                        Spacer(Modifier.width(6.dp))
+                        Spacer(Modifier.width(5.dp))
                         Text(
                             text = balance.envelope.name,
                             style = MaterialTheme.typography.bodySmall,
@@ -520,8 +537,19 @@ private fun BreakdownTable(snapshot: MonthSnapshot, modifier: Modifier = Modifie
                         )
                     }
                     Text(
+                        text = Money.format(balance.allocatedPaise),
+                        style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                        maxLines = 1,
+                        softWrap = false,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
                         text = Money.format(balance.spentPaise),
                         style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                        maxLines = 1,
+                        softWrap = false,
+                        textAlign = TextAlign.End,
                         modifier = Modifier.weight(1f),
                     )
                     Text(
@@ -532,6 +560,9 @@ private fun BreakdownTable(snapshot: MonthSnapshot, modifier: Modifier = Modifie
                         } else {
                             MaterialTheme.colorScheme.onSurface
                         },
+                        maxLines = 1,
+                        softWrap = false,
+                        textAlign = TextAlign.End,
                         modifier = Modifier.weight(1f),
                     )
                 }

@@ -139,6 +139,26 @@ deviations from the spec and why.
 - R8/minification is disabled for the first release so the test build matches the debug
   behaviour. Before publishing, enable `isMinifyEnabled` and verify the keep rules.
 
+## 1.1 fixes
+
+- The payment confirmation uses a full-width Dialog with a bottom sheet-style Surface
+  (not AlertDialog slots): title, message, then three full-width buttons 12dp apart.
+  `dismissOnClickOutside` and `dismissOnBackPress` are off; the content scrolls and
+  applies `navigationBarsPadding()`. Leaving with Home/app-switch keeps the expense
+  PENDING, so it surfaces in the Home pending banner.
+- `ScreenHeader` applies `statusBarsPadding()`, supports a leading back arrow, and caps
+  titles at two lines; the NavHost consumes its Scaffold insets so screens don't double-pad.
+- Safe-to-spend per day now sums only active envelopes with `countsTowardDailySpend` and
+  rounds half-up to whole rupees (`Money.roundToRupee`). Savings and Rent/Bills default
+  to excluded in onboarding and in `MIGRATION_1_2`; the flag is editable per envelope.
+- Room schema version 2 adds `countsTowardDailySpend` (exported `2.json`). Backups bump
+  to version 2; restoring a version 1 backup applies the same Savings/Rent/Bills defaults.
+- Bottom navigation uses "History" instead of "Transactions" and adds horizontal padding
+  so selection pills stay off the screen edges.
+- The manifest removes `INTERNET` and `ACCESS_NETWORK_STATE` with `tools:node="remove"`;
+  ML Kit's transitive datatransport library declares them, but EnvelopeX must ship with no
+  network permission.
+
 ## Other
 
 - Package name is `com.mani.envelopex` as specified. App display name stays EnvelopeX.

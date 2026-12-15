@@ -75,6 +75,16 @@ class MoneyTest {
     }
 
     @Test
+    fun roundsToNearestWholeRupee() {
+        assertEquals(311_800L, Money.roundToRupee(311_764))
+        assertEquals(311_700L, Money.roundToRupee(311_749))
+        assertEquals(311_800L, Money.roundToRupee(311_750))
+        assertEquals(0L, Money.roundToRupee(49))
+        assertEquals(100L, Money.roundToRupee(50))
+        assertEquals(0L, Money.roundToRupee(0))
+    }
+
+    @Test
     fun percentRoundsDownAndClamps() {
         assertEquals(50, Money.percent(500, 1_000))
         assertEquals(0, Money.percent(0, 1_000))

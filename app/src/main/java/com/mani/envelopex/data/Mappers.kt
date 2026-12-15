@@ -19,6 +19,7 @@ fun EnvelopeEntity.toDomain(): Envelope = Envelope(
     monthlyLimitPaise = monthlyLimit,
     sortOrder = sortOrder,
     isActive = isActive,
+    countsTowardDailySpend = countsTowardDailySpend,
 )
 
 fun MonthCycleEntity.toDomain(): MonthCycle = MonthCycle(
@@ -70,6 +71,7 @@ fun Envelope.toEntity(): EnvelopeEntity = EnvelopeEntity(
     monthlyLimit = monthlyLimitPaise,
     sortOrder = sortOrder,
     isActive = isActive,
+    countsTowardDailySpend = countsTowardDailySpend,
 )
 
 fun MonthCycle.toEntity(): MonthCycleEntity = MonthCycleEntity(

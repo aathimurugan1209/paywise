@@ -1,5 +1,6 @@
 package com.mani.envelopex.data.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -21,6 +22,8 @@ data class EnvelopeEntity(
     val monthlyLimit: Long,
     val sortOrder: Int,
     val isActive: Boolean = true,
+    @ColumnInfo(defaultValue = "1")
+    val countsTowardDailySpend: Boolean = true,
 )
 
 @Serializable

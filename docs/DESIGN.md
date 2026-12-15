@@ -108,7 +108,7 @@ used only as accents (icon tile + progress bar), never as the sole carrier of me
 12. **Confirmation sheet** — modal bottom sheet with Yes / No / Not sure; haptic on Yes.
 13. **Section header** — title + optional text action.
 14. **Filter chips** — envelope/status filters, horizontally scrollable.
-15. **Bottom bar** — Home, Transactions, centre Pay FAB, Reports, Settings.
+15. **Bottom bar** — Home, History, centre Pay FAB, Reports, Settings.
 
 ## 6. Motion
 

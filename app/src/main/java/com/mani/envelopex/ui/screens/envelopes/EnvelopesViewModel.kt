@@ -60,6 +60,7 @@ class EnvelopesViewModel(private val container: AppContainer) : ViewModel() {
         colorHex: String,
         limitPaise: Long,
         allocateNow: Long,
+        countsTowardDailySpend: Boolean,
     ) {
         viewModelScope.launch {
             runCatching {
@@ -69,6 +70,7 @@ class EnvelopesViewModel(private val container: AppContainer) : ViewModel() {
                     colorHex = colorHex,
                     monthlyLimitPaise = limitPaise,
                     initialAllocationPaise = allocateNow,
+                    countsTowardDailySpend = countsTowardDailySpend,
                 )
             }.onSuccess { _messages.emit(R.string.envelopes_saved) }
                 .onFailure { _messages.emit(R.string.error_generic) }
@@ -82,6 +84,7 @@ class EnvelopesViewModel(private val container: AppContainer) : ViewModel() {
         colorHex: String,
         limitPaise: Long,
         updateCurrentAllocation: Boolean,
+        countsTowardDailySpend: Boolean,
     ) {
         viewModelScope.launch {
             runCatching {
@@ -92,6 +95,7 @@ class EnvelopesViewModel(private val container: AppContainer) : ViewModel() {
                     colorHex = colorHex,
                     monthlyLimitPaise = limitPaise,
                     updateCurrentAllocation = updateCurrentAllocation,
+                    countsTowardDailySpend = countsTowardDailySpend,
                 )
             }.onSuccess { _messages.emit(R.string.envelopes_saved) }
                 .onFailure { _messages.emit(R.string.error_generic) }

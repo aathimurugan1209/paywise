@@ -24,6 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDownward
@@ -84,6 +85,7 @@ private data class EnvelopeEditor(
     val icon: String = "category",
     val colorHex: String = EnvelopeColorChoices.first(),
     val limitText: String = "",
+    val countsTowardDailySpend: Boolean = true,
 )
 
 @Composable
@@ -158,6 +160,7 @@ fun EnvelopesScreen(onBack: () -> Unit) {
                                     icon = balance.envelope.icon,
                                     colorHex = balance.envelope.colorHex,
                                     limitText = Money.toPlainDecimal(balance.envelope.monthlyLimitPaise),
+                                    countsTowardDailySpend = balance.envelope.countsTowardDailySpend,
                                 )
                             },
                             onDelete = { deleteTarget = balance.envelope },
@@ -202,6 +205,7 @@ fun EnvelopesScreen(onBack: () -> Unit) {
                         colorHex = updated.colorHex,
                         limitPaise = Money.parseToPaise(updated.limitText) ?: 0L,
                         allocateNow = Money.parseToPaise(updated.limitText) ?: 0L,
+                        countsTowardDailySpend = updated.countsTowardDailySpend,
                     )
                 } else {
                     viewModel.update(
@@ -211,6 +215,7 @@ fun EnvelopesScreen(onBack: () -> Unit) {
                         colorHex = updated.colorHex,
                         limitPaise = Money.parseToPaise(updated.limitText) ?: 0L,
                         updateCurrentAllocation = updateAllocation,
+                        countsTowardDailySpend = updated.countsTowardDailySpend,
                     )
                 }
                 editor = null
@@ -269,9 +274,16 @@ private fun EnvelopeManageCard(
                     Text(
                         text = stringResource(R.string.envelopes_balance_label) + " · " +
                             stringResource(R.string.reports_allocated) + " " +
-                            Money.format(balance.allocatedPaise),
+                            Money.format(balance.allocatedPaise) +
+                            if (!balance.envelope.countsTowardDailySpend) {
+                                " · " + stringResource(R.string.envelopes_excluded_daily)
+                            } else {
+                                ""
+                            },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 Column(horizontalAlignment = Alignment.End) {
@@ -364,6 +376,7 @@ private fun EnvelopeEditorDialog(
     var color by remember(initial) { mutableStateOf(initial.colorHex) }
     var limit by remember(initial) { mutableStateOf(initial.limitText) }
     var updateAllocation by remember(initial) { mutableStateOf(editing) }
+    var countsTowardDailySpend by remember(initial) { mutableStateOf(initial.countsTowardDailySpend) }
     val limitValid = limit.isBlank() || Money.parseToPaise(limit) != null
     val canSave = name.isNotBlank() && limitValid
 
@@ -377,7 +390,7 @@ private fun EnvelopeEditorDialog(
             )
         },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(32) },
@@ -412,7 +425,12 @@ private fun EnvelopeEditorDialog(
                                     else MaterialTheme.colorScheme.outlineVariant,
                                     shape = RoundedCornerShape(12.dp),
                                 )
-                                .clickable { icon = option.key },
+                                .clickable {
+                                    icon = option.key
+                                    if (!editing && option.key == "savings") {
+                                        countsTowardDailySpend = false
+                                    }
+                                },
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
@@ -490,6 +508,24 @@ private fun EnvelopeEditorDialog(
                         )
                     }
                 }
+                Spacer(Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(
+                        checked = countsTowardDailySpend,
+                        onCheckedChange = { countsTowardDailySpend = it },
+                    )
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.envelopes_counts_toward_daily),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        Text(
+                            text = stringResource(R.string.envelopes_counts_toward_daily_hint),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             }
         },
         confirmButton = {
@@ -501,6 +537,7 @@ private fun EnvelopeEditorDialog(
                             icon = icon,
                             colorHex = color,
                             limitText = limit,
+                            countsTowardDailySpend = countsTowardDailySpend,
                         ),
                         updateAllocation,
                     )
