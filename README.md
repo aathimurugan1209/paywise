@@ -123,10 +123,14 @@ gradlew.bat connectedDebugAndroidTest
 
 ## Optional Google Drive backup and sync
 
-The app builds, installs, and runs local-only out of the box. The Web OAuth client ID
-in `app/src/main/res/values/google_config.xml` is blank by default, so the first-launch
-account screen shows a "not configured" note and **Continue without account** works
-normally.
+EnvelopeX builds, installs, and runs local-only whenever `google_web_client_id` in
+`app/src/main/res/values/google_config.xml` is blank; the first-launch account screen
+then shows a "not configured" note and **Continue without account** works normally.
+This build includes the EnvelopeX Google Cloud project's Web OAuth client ID, so
+sign-in is enabled once the matching **Android** OAuth client (package
+`com.mani.envelopex` plus the APK's signing SHA-1) exists in the same project, the
+account is added as a test user while the OAuth app is in Testing, and a Google account
+is present on the device.
 
 To enable Google sign-in for your own build, follow the step-by-step manual guide in
 [`docs/GOOGLE_SETUP.md`](docs/GOOGLE_SETUP.md): create a Google Cloud project, enable

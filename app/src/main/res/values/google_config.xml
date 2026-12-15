@@ -5,5 +5,5 @@
       Paste the Web application OAuth client ID from your Google Cloud project here.
       Leave blank to build and use EnvelopeX as a local-only app. See docs/GOOGLE_SETUP.md.
     -->
-    <string name="google_web_client_id" translatable="false"></string>
+    <string name="google_web_client_id" translatable="false">37159215803-948g1ed71ng2b3k7fve7nntrgh911gcf.apps.googleusercontent.com</string>
 </resources>
