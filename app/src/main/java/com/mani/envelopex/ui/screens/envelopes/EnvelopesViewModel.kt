@@ -78,7 +78,7 @@ class EnvelopesViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun update(
-        envelopeId: Long,
+        envelopeId: String,
         name: String,
         icon: String,
         colorHex: String,
@@ -102,7 +102,7 @@ class EnvelopesViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun delete(envelopeId: Long) {
+    fun delete(envelopeId: String) {
         viewModelScope.launch {
             runCatching { container.repository.deleteEnvelope(envelopeId) }
                 .onSuccess { archived ->
@@ -114,7 +114,7 @@ class EnvelopesViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun restore(envelopeId: Long) {
+    fun restore(envelopeId: String) {
         viewModelScope.launch {
             runCatching { container.repository.setEnvelopeActive(envelopeId, true) }
                 .onSuccess { _messages.emit(R.string.envelopes_saved) }
@@ -122,7 +122,7 @@ class EnvelopesViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun move(envelopeId: Long, direction: Int) {
+    fun move(envelopeId: String, direction: Int) {
         val current = state.value.active.map { it.envelope.id }.toMutableList()
         val index = current.indexOf(envelopeId)
         val target = index + direction
@@ -135,7 +135,7 @@ class EnvelopesViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun allocationFor(envelopeId: Long): Long =
+    fun allocationFor(envelopeId: String): Long =
         state.value.snapshot?.balanceFor(envelopeId)?.allocatedPaise
             ?: state.value.active.firstOrNull { it.envelope.id == envelopeId }?.allocatedPaise
             ?: 0L

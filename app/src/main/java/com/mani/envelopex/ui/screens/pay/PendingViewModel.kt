@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 data class PendingUiState(
     val loading: Boolean = true,
     val pending: List<Expense> = emptyList(),
-    val envelopes: Map<Long, Envelope> = emptyMap(),
+    val envelopes: Map<String, Envelope> = emptyMap(),
 )
 
 class PendingViewModel(private val container: AppContainer) : ViewModel() {
@@ -41,11 +41,11 @@ class PendingViewModel(private val container: AppContainer) : ViewModel() {
         initialValue = PendingUiState(),
     )
 
-    fun confirm(expenseId: Long) = update(expenseId, ExpenseStatus.CONFIRMED, R.string.pay_confirmed)
+    fun confirm(expenseId: String) = update(expenseId, ExpenseStatus.CONFIRMED, R.string.pay_confirmed)
 
-    fun cancel(expenseId: Long) = update(expenseId, ExpenseStatus.CANCELLED, R.string.pay_cancelled)
+    fun cancel(expenseId: String) = update(expenseId, ExpenseStatus.CANCELLED, R.string.pay_cancelled)
 
-    private fun update(expenseId: Long, status: ExpenseStatus, message: Int) {
+    private fun update(expenseId: String, status: ExpenseStatus, message: Int) {
         viewModelScope.launch {
             runCatching { container.repository.updateExpenseStatus(expenseId, status) }
                 .onSuccess { _messages.emit(message) }
@@ -53,7 +53,7 @@ class PendingViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun delete(expenseId: Long) {
+    fun delete(expenseId: String) {
         viewModelScope.launch {
             runCatching { container.repository.deleteExpense(expenseId) }
                 .onSuccess { _messages.emit(R.string.transactions_deleted) }

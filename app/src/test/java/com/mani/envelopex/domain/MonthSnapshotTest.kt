@@ -14,7 +14,7 @@ import java.time.LocalDate
 class MonthSnapshotTest {
 
     private val cycle = MonthCycle(
-        id = 1L,
+        id = "cycle-1",
         yearMonth = "2026-12",
         salaryAmountPaise = 200_000L,
         creditDate = 1,
@@ -22,7 +22,7 @@ class MonthSnapshotTest {
     )
 
     private fun envelope(
-        id: Long,
+        id: String,
         name: String,
         icon: String = "category",
         counts: Boolean = true,
@@ -32,22 +32,22 @@ class MonthSnapshotTest {
         icon = icon,
         colorHex = "#0E7C66",
         monthlyLimitPaise = 0L,
-        sortOrder = id.toInt(),
+        sortOrder = id.hashCode(),
         isActive = true,
         countsTowardDailySpend = counts,
     )
 
-    private fun allocation(envelopeId: Long, amount: Long) = EnvelopeAllocation(
-        id = envelopeId,
-        monthCycleId = 1L,
+    private fun allocation(envelopeId: String, amount: Long) = EnvelopeAllocation(
+        id = "alloc-$envelopeId",
+        monthCycleId = "cycle-1",
         envelopeId = envelopeId,
         allocatedAmountPaise = amount,
     )
 
-    private fun expense(envelopeId: Long, amount: Long) = Expense(
-        id = envelopeId,
+    private fun expense(envelopeId: String, amount: Long) = Expense(
+        id = "expense-$envelopeId",
         envelopeId = envelopeId,
-        monthCycleId = 1L,
+        monthCycleId = "cycle-1",
         amountPaise = amount,
         payeeName = "Test",
         payeeUpiId = null,
@@ -74,18 +74,18 @@ class MonthSnapshotTest {
     fun safeToSpendUsesOnlySpendableEnvelopes() {
         val snapshot = snapshot(
             envelopes = listOf(
-                envelope(1, "Food", "restaurant", counts = true),
-                envelope(2, "Travel", "flight", counts = true),
-                envelope(3, "Savings", "savings", counts = false),
-                envelope(4, "Rent/Bills", "home", counts = false),
+                envelope("food", "Food", "restaurant", counts = true),
+                envelope("travel", "Travel", "flight", counts = true),
+                envelope("savings", "Savings", "savings", counts = false),
+                envelope("rent", "Rent/Bills", "home", counts = false),
             ),
             allocations = listOf(
-                allocation(1, 50_000L),
-                allocation(2, 20_000L),
-                allocation(3, 100_000L),
-                allocation(4, 80_000L),
+                allocation("food", 50_000L),
+                allocation("travel", 20_000L),
+                allocation("savings", 100_000L),
+                allocation("rent", 80_000L),
             ),
-            expenses = listOf(expense(1, 10_000L)),
+            expenses = listOf(expense("food", 10_000L)),
         )
 
         // Food balance 40,000 + Travel balance 20,000 = 60,000 over 11 days.
@@ -99,14 +99,14 @@ class MonthSnapshotTest {
     fun safeToSpendIsZeroWhenSpendableEnvelopesAreOverspent() {
         val snapshot = snapshot(
             envelopes = listOf(
-                envelope(1, "Food", "restaurant", counts = true),
-                envelope(2, "Savings", "savings", counts = false),
+                envelope("food", "Food", "restaurant", counts = true),
+                envelope("savings", "Savings", "savings", counts = false),
             ),
             allocations = listOf(
-                allocation(1, 10_000L),
-                allocation(2, 90_000L),
+                allocation("food", 10_000L),
+                allocation("savings", 90_000L),
             ),
-            expenses = listOf(expense(1, 15_000L)),
+            expenses = listOf(expense("food", 15_000L)),
         )
 
         assertEquals(0L, snapshot.safeToSpendPerDayPaise)

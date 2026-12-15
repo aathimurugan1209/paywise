@@ -49,7 +49,7 @@ class PayAmountViewModel(
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
-    private val envelopeId: Long = savedStateHandle.get<Long>("envelopeId") ?: -1L
+    private val envelopeId: String = savedStateHandle.get<String>("envelopeId").orEmpty()
     private val rawQr: String = savedStateHandle.get<String>("qr").orEmpty()
 
     private val _state = MutableStateFlow(PayAmountUiState())
@@ -57,7 +57,7 @@ class PayAmountViewModel(
     private val _events = MutableSharedFlow<PayEvent>(extraBufferCapacity = 1)
     val events = _events.asSharedFlow()
 
-    private var pendingExpenseId: Long? = null
+    private var pendingExpenseId: String? = null
     private var snapshot: MonthSnapshot? = null
 
     init {

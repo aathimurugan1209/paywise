@@ -22,9 +22,9 @@ import java.time.LocalDate
 data class ManualExpenseUiState(
     val loading: Boolean = true,
     val editing: Boolean = false,
-    val editingExpenseId: Long? = null,
+    val editingExpenseId: String? = null,
     val amountText: String = "",
-    val selectedEnvelopeId: Long? = null,
+    val selectedEnvelopeId: String? = null,
     val note: String = "",
     val payee: String = "",
     val dateMillis: Long = System.currentTimeMillis(),
@@ -59,7 +59,7 @@ class ManualExpenseViewModel(
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
-    private val expenseId: Long = savedStateHandle.get<Long>("expenseId") ?: -1L
+    private val expenseId: String = savedStateHandle.get<String>("expenseId").orEmpty()
     private val _state = MutableStateFlow(ManualExpenseUiState())
     val state: StateFlow<ManualExpenseUiState> = _state
     private val _events = MutableSharedFlow<ManualEvent>(extraBufferCapacity = 1)
@@ -68,7 +68,7 @@ class ManualExpenseViewModel(
     init {
         viewModelScope.launch {
             val snapshot = container.repository.getCurrentSnapshot()
-            val existing = if (expenseId > 0L) container.repository.getExpense(expenseId) else null
+            val existing = if (expenseId.isNotBlank()) container.repository.getExpense(expenseId) else null
             val balances = snapshot?.envelopeBalances?.filter { it.envelope.isActive } ?: emptyList()
             val selectedId = existing?.envelopeId
                 ?: balances.firstOrNull()?.envelope?.id
@@ -94,7 +94,7 @@ class ManualExpenseViewModel(
         _state.value = _state.value.copy(amountText = Money.sanitizeInput(raw))
     }
 
-    fun onEnvelopeSelected(envelopeId: Long) {
+    fun onEnvelopeSelected(envelopeId: String) {
         val balance = _state.value.envelopes.firstOrNull { it.envelope.id == envelopeId }
         _state.value = _state.value.copy(
             selectedEnvelopeId = envelopeId,
@@ -127,7 +127,7 @@ class ManualExpenseViewModel(
         if (current.editing) {
             viewModelScope.launch {
                 _state.value = current.copy(saving = true, errorMessage = null)
-                val existing = container.repository.getExpense(current.editingExpenseId ?: -1L)
+                val existing = container.repository.getExpense(current.editingExpenseId.orEmpty())
                 if (existing == null) {
                     _state.value = _state.value.copy(
                         saving = false,

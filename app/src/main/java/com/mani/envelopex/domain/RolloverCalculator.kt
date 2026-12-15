@@ -5,7 +5,7 @@ import com.mani.envelopex.domain.model.RolloverRule
 
 data class RolloverPlan(
     val rule: RolloverRule,
-    val carryByEnvelope: Map<Long, Long>,
+    val carryByEnvelope: Map<String, Long>,
     val toSavingsPaise: Long,
 ) {
     val hasCarry: Boolean get() = carryByEnvelope.values.any { it != 0L } || toSavingsPaise != 0L
@@ -25,7 +25,7 @@ object RolloverCalculator {
     fun plan(
         previous: List<EnvelopeBalance>,
         rule: RolloverRule,
-        savingsEnvelopeId: Long?,
+        savingsEnvelopeId: String?,
     ): RolloverPlan = when (rule) {
         RolloverRule.RESET -> RolloverPlan(rule, emptyMap(), 0L)
 
@@ -45,7 +45,7 @@ object RolloverCalculator {
                     toSavingsPaise = 0L,
                 )
             } else {
-                val carry = linkedMapOf<Long, Long>()
+                val carry = linkedMapOf<String, Long>()
                 var toSavings = 0L
                 previous.forEach { balance ->
                     val amount = balance.balancePaise
@@ -65,10 +65,10 @@ object RolloverCalculator {
      * rollover; carry and savings transfers are added on top.
      */
     fun apply(
-        baseAllocations: Map<Long, Long>,
+        baseAllocations: Map<String, Long>,
         plan: RolloverPlan,
-        savingsEnvelopeId: Long?,
-    ): Map<Long, Long> {
+        savingsEnvelopeId: String?,
+    ): Map<String, Long> {
         val result = baseAllocations.toMutableMap()
         plan.carryByEnvelope.forEach { (envelopeId, amount) ->
             result[envelopeId] = (result[envelopeId] ?: 0L) + amount

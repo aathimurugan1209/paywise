@@ -19,8 +19,8 @@ data class TransfersUiState(
     val loading: Boolean = true,
     val balances: List<EnvelopeBalance> = emptyList(),
     val transfers: List<Transfer> = emptyList(),
-    val envelopes: Map<Long, Envelope> = emptyMap(),
-    val cycleId: Long? = null,
+    val envelopes: Map<String, Envelope> = emptyMap(),
+    val cycleId: String? = null,
 )
 
 class TransfersViewModel(private val container: AppContainer) : ViewModel() {
@@ -44,7 +44,7 @@ class TransfersViewModel(private val container: AppContainer) : ViewModel() {
             initialValue = TransfersUiState(),
         )
 
-    fun move(fromId: Long?, toId: Long?, amountPaise: Long) {
+    fun move(fromId: String?, toId: String?, amountPaise: Long) {
         val cycleId = state.value.cycleId
         when {
             fromId == null || toId == null || fromId == toId ->
@@ -65,7 +65,7 @@ class TransfersViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun deleteTransfer(transferId: Long) {
+    fun deleteTransfer(transferId: String) {
         viewModelScope.launch {
             runCatching { container.repository.deleteTransfer(transferId) }
                 .onSuccess { _messages.emit(R.string.transfers_deleted) }

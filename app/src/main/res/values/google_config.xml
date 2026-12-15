@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Optional Google Drive backup/sync configuration.
+      Paste the Web application OAuth client ID from your Google Cloud project here.
+      Leave blank to build and use EnvelopeX as a local-only app. See docs/GOOGLE_SETUP.md.
+    -->
+    <string name="google_web_client_id" translatable="false"></string>
+</resources>

@@ -2,6 +2,7 @@ package com.mani.envelopex.ui.screens.settings
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.biometric.BiometricManager
 import androidx.compose.foundation.clickable
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.ColorLens
@@ -28,13 +30,16 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Logout
 import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
@@ -69,6 +74,8 @@ import com.mani.envelopex.ui.components.InfoCard
 import com.mani.envelopex.ui.components.ScreenHeader
 import com.mani.envelopex.ui.components.SectionHeader
 import com.mani.envelopex.ui.design.Spacing
+import com.mani.envelopex.util.DateUtils
+import com.mani.envelopex.util.findActivity
 import kotlinx.coroutines.launch
 
 @Composable
@@ -84,6 +91,7 @@ fun SettingsScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+    val activity = context.findActivity()
     val scope = rememberCoroutineScope()
 
     var rolloverMenu by remember { mutableStateOf(false) }
@@ -104,6 +112,11 @@ fun SettingsScreen(
             showRestoreConfirm = true
         }
     }
+    val authorizationLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        viewModel.completeAuthorization(result.data)
+    }
 
     LaunchedEffect(Unit) {
         viewModel.events.collect { event ->
@@ -119,6 +132,11 @@ fun SettingsScreen(
                         event.cycles,
                     )
                 )
+                is SettingsEvent.LaunchAuthorization -> runCatching {
+                    authorizationLauncher.launch(
+                        IntentSenderRequest.Builder(event.intentSender).build()
+                    )
+                }
             }
         }
     }
@@ -132,6 +150,80 @@ fun SettingsScreen(
                     title = stringResource(R.string.settings_title),
                     subtitle = stringResource(R.string.settings_subtitle),
                 )
+            }
+            item {
+                SettingsSection(title = stringResource(R.string.settings_account)) {
+                    val preferences = state.preferences
+                    if (preferences.isSignedIn) {
+                        SettingsRow(
+                            icon = Icons.Rounded.AccountCircle,
+                            title = preferences.accountEmail.orEmpty(),
+                            subtitle = lastSyncedLabel(preferences.lastSyncedAt),
+                        )
+                        SettingsRow(
+                            icon = Icons.Rounded.Sync,
+                            title = if (state.syncStatus.syncing) {
+                                stringResource(R.string.settings_account_syncing)
+                            } else {
+                                stringResource(R.string.settings_account_sync_now)
+                            },
+                            subtitle = stringResource(R.string.settings_account_sync_now_body),
+                            onClick = if (state.syncStatus.syncing) null else viewModel::syncNow,
+                            trailing = if (state.syncStatus.syncing) {
+                                {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(20.dp),
+                                        strokeWidth = 2.dp,
+                                    )
+                                }
+                            } else {
+                                null
+                            },
+                        )
+                        SettingsRow(
+                            icon = Icons.Rounded.Logout,
+                            title = stringResource(R.string.settings_account_sign_out),
+                            subtitle = stringResource(R.string.settings_account_sign_out_body),
+                            destructive = true,
+                            onClick = viewModel::signOut,
+                        )
+                    } else {
+                        SettingsRow(
+                            icon = Icons.Rounded.AccountCircle,
+                            title = if (state.authBusy) {
+                                stringResource(R.string.settings_account_syncing)
+                            } else {
+                                stringResource(R.string.settings_account_sign_in)
+                            },
+                            subtitle = if (container.authManager.isConfigured) {
+                                stringResource(R.string.settings_account_sign_in_body)
+                            } else {
+                                stringResource(R.string.settings_account_sign_in_not_configured)
+                            },
+                            onClick = if (state.authBusy) {
+                                null
+                            } else {
+                                { activity?.let(viewModel::signIn) }
+                            },
+                            trailing = if (state.authBusy) {
+                                {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(20.dp),
+                                        strokeWidth = 2.dp,
+                                    )
+                                }
+                            } else {
+                                null
+                            },
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.settings_account_cloud_info),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                }
             }
             item {
                 SettingsSection(title = stringResource(R.string.settings_appearance)) {
@@ -370,6 +462,16 @@ private fun canUseBiometrics(context: android.content.Context): Boolean {
         BiometricManager.Authenticators.BIOMETRIC_WEAK or
             BiometricManager.Authenticators.DEVICE_CREDENTIAL
     ) == BiometricManager.BIOMETRIC_SUCCESS
+}
+
+@Composable
+private fun lastSyncedLabel(timestamp: Long?): String = if (timestamp == null) {
+    stringResource(R.string.settings_account_never_synced)
+} else {
+    stringResource(
+        R.string.settings_account_last_synced,
+        "${DateUtils.dateLabel(timestamp)} · ${DateUtils.timeLabel(timestamp)}",
+    )
 }
 
 @Composable

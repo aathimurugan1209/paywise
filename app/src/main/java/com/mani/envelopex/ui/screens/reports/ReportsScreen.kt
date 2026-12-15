@@ -129,7 +129,7 @@ fun ReportsScreen() {
 @Composable
 private fun ReportsContent(
     state: ReportsUiState,
-    onSelectCycle: (Long) -> Unit,
+    onSelectCycle: (String) -> Unit,
     onExport: () -> Unit,
 ) {
     val snapshot = state.snapshot

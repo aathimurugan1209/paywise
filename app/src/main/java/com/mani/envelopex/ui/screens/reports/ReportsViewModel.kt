@@ -37,7 +37,7 @@ sealed interface ReportsEvent {
 
 class ReportsViewModel(private val container: AppContainer) : ViewModel() {
 
-    private val selectedCycleId = MutableStateFlow<Long?>(null)
+    private val selectedCycleId = MutableStateFlow<String?>(null)
     private val exporting = MutableStateFlow(false)
     private val _events = MutableSharedFlow<ReportsEvent>(extraBufferCapacity = 1)
     val events = _events.asSharedFlow()
@@ -88,7 +88,7 @@ class ReportsViewModel(private val container: AppContainer) : ViewModel() {
         initialValue = ReportsUiState(),
     )
 
-    fun selectCycle(cycleId: Long) {
+    fun selectCycle(cycleId: String) {
         selectedCycleId.value = cycleId
     }
 

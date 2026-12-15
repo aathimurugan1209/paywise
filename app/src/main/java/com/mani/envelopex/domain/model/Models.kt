@@ -14,7 +14,7 @@ enum class ExpenseSource { QR_UPI, MANUAL, CASH }
 enum class RolloverRule { CARRY, MOVE_TO_SAVINGS, RESET }
 
 data class Envelope(
-    val id: Long,
+    val id: String,
     val name: String,
     val icon: String,
     val colorHex: String,
@@ -26,7 +26,7 @@ data class Envelope(
 )
 
 data class MonthCycle(
-    val id: Long,
+    val id: String,
     val yearMonth: String,
     val salaryAmountPaise: Long,
     val creditDate: Int,
@@ -34,16 +34,16 @@ data class MonthCycle(
 )
 
 data class EnvelopeAllocation(
-    val id: Long,
-    val monthCycleId: Long,
-    val envelopeId: Long,
+    val id: String,
+    val monthCycleId: String,
+    val envelopeId: String,
     val allocatedAmountPaise: Long,
 )
 
 data class Expense(
-    val id: Long,
-    val envelopeId: Long,
-    val monthCycleId: Long,
+    val id: String,
+    val envelopeId: String,
+    val monthCycleId: String,
     val amountPaise: Long,
     val payeeName: String,
     val payeeUpiId: String?,
@@ -57,10 +57,10 @@ data class Expense(
 )
 
 data class Transfer(
-    val id: Long,
-    val fromEnvelopeId: Long,
-    val toEnvelopeId: Long,
-    val monthCycleId: Long,
+    val id: String,
+    val fromEnvelopeId: String,
+    val toEnvelopeId: String,
+    val monthCycleId: String,
     val amountPaise: Long,
     val timestamp: Long,
     val note: String? = null,
@@ -105,19 +105,19 @@ data class MonthSnapshot(
     val transfers: List<Transfer>,
     val referenceDate: java.time.LocalDate = DateUtils.today(),
 ) {
-    private val allocationByEnvelope: Map<Long, Long> =
+    private val allocationByEnvelope: Map<String, Long> =
         allocations.associate { it.envelopeId to it.allocatedAmountPaise }
 
-    private val spentByEnvelope: Map<Long, Long> =
+    private val spentByEnvelope: Map<String, Long> =
         expenses.filter { it.status == ExpenseStatus.CONFIRMED }
             .groupBy { it.envelopeId }
             .mapValues { entry -> entry.value.sumOf { it.amountPaise } }
 
-    private val transfersInByEnvelope: Map<Long, Long> =
+    private val transfersInByEnvelope: Map<String, Long> =
         transfers.groupBy { it.toEnvelopeId }
             .mapValues { entry -> entry.value.sumOf { it.amountPaise } }
 
-    private val transfersOutByEnvelope: Map<Long, Long> =
+    private val transfersOutByEnvelope: Map<String, Long> =
         transfers.groupBy { it.fromEnvelopeId }
             .mapValues { entry -> entry.value.sumOf { it.amountPaise } }
 
@@ -170,16 +170,16 @@ data class MonthSnapshot(
 
     val hasSpending: Boolean get() = totalSpentPaise > 0L
 
-    fun balanceFor(envelopeId: Long): EnvelopeBalance? =
+    fun balanceFor(envelopeId: String): EnvelopeBalance? =
         envelopeBalances.firstOrNull { it.envelope.id == envelopeId }
 
-    fun expensesFor(envelopeId: Long): List<Expense> =
+    fun expensesFor(envelopeId: String): List<Expense> =
         expenses.filter { it.envelopeId == envelopeId }
 
-    fun transfersFor(envelopeId: Long): List<Transfer> =
+    fun transfersFor(envelopeId: String): List<Transfer> =
         transfers.filter { it.fromEnvelopeId == envelopeId || it.toEnvelopeId == envelopeId }
 
-    fun envelopeName(envelopeId: Long): String =
+    fun envelopeName(envelopeId: String): String =
         envelopes.firstOrNull { it.id == envelopeId }?.name ?: ""
 
     fun latestExpenses(limit: Int): List<Expense> =

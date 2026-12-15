@@ -93,7 +93,7 @@
     <string name="onboarding_edit_amount">Edit amount for %1$s</string>
     <string name="onboarding_percent_locked">Percent</string>
     <string name="onboarding_step_of">Step %1$d of %2$d</string>
-    <string name="onboarding_privacy">Your data stays on this phone. No account, no server, no internet permission.</string>
+    <string name="onboarding_privacy">Your data stays on this phone, or in your own Google Drive if you choose to sign in. No server and no analytics.</string>
     <string name="onboarding_fixed_amounts">Fixed amounts</string>
     <string name="onboarding_percentages">Percentages</string>
     <string name="onboarding_salary_placeholder">50,000</string>
@@ -445,7 +445,7 @@
     <string name="settings_delete_all">Delete all data</string>
     <string name="settings_delete_all_body">Remove every cycle, envelope, and expense</string>
     <string name="settings_delete_all_title">Delete everything?</string>
-    <string name="settings_delete_all_confirm">This removes all local EnvelopeX data permanently. Your money is not affected — the app never held it.</string>
+    <string name="settings_delete_all_confirm">This removes all EnvelopeX data from this phone and, if you are signed in, syncs the deletion to your Google Drive backup. Your money is not affected — the app never held it.</string>
     <string name="settings_delete_all_action">Delete everything</string>
     <string name="settings_deleted">All data deleted</string>
     <string name="settings_backup_done">Backup created</string>
@@ -456,7 +456,7 @@
     <string name="settings_restore_confirm_body">Your current data will be replaced by the backup. This cannot be undone.</string>
     <string name="settings_about">About</string>
     <string name="settings_privacy">Privacy</string>
-    <string name="settings_privacy_body">EnvelopeX stores everything on this phone. It has no internet permission, no account, and no analytics. It never holds or moves money.</string>
+    <string name="settings_privacy_body">EnvelopeX stores your data on this phone and, if you sign in, in a hidden app folder in your own Google Drive. The developer cannot see it. There is no EnvelopeX server, no analytics, and the app never holds or moves money.</string>
     <string name="settings_upi_info">Payments happen in your own UPI app. EnvelopeX only opens a pre-filled payment request and records what you tell it.</string>
     <string name="settings_version">Version %1$s</string>
     <string name="settings_export_file_name">envelopex-backup-%1$s.json</string>
@@ -467,6 +467,43 @@
     <string name="settings_biometric_prompt_subtitle">Use your biometric or device PIN</string>
     <string name="settings_biometric_prompt_cancel">Use PIN instead</string>
     <string name="settings_open_failed">Could not open the file picker</string>
+
+    <!-- Account and Google Drive sync -->
+    <string name="account_gate_title">Back up and sync EnvelopeX</string>
+    <string name="account_gate_subtitle">Sign in with Google to keep your envelopes, expenses and pending payments safe in a hidden app folder in your own Google Drive. Optional — EnvelopeX works without an account.</string>
+    <string name="account_gate_continue_google">Continue with Google</string>
+    <string name="account_gate_skip">Continue without account</string>
+    <string name="account_gate_privacy">Your data stays on this phone and, if you sign in, in a hidden app folder in your own Google Drive. The developer cannot see it. EnvelopeX never holds or moves money.</string>
+    <string name="account_gate_not_configured">Google sign-in is not configured in this build. You can continue without an account. See docs/GOOGLE_SETUP.md to enable it.</string>
+    <string name="account_gate_not_configured_short">Google sign-in is not set up in this build.</string>
+    <string name="account_gate_sign_in_failed">Could not sign in with Google. Try again.</string>
+    <string name="account_gate_sign_in_cancelled">Google sign-in was cancelled or Drive permission was not granted.</string>
+    <string name="account_sync_progress_title">Setting up your account</string>
+    <string name="account_sync_phase_downloading">Checking your Google Drive backup…</string>
+    <string name="account_sync_phase_merging">Merging your backup with data on this phone…</string>
+    <string name="account_sync_phase_uploading">Saving the merged backup to Google Drive…</string>
+    <string name="account_sync_phase_done">Finishing up…</string>
+    <string name="account_sync_phase_idle">Preparing sync…</string>
+    <string name="settings_account">Google account</string>
+    <string name="settings_account_sign_in">Sign in with Google</string>
+    <string name="settings_account_sign_in_body">Back up and sync across phones using your own Google Drive</string>
+    <string name="settings_account_sign_in_not_configured">Not configured in this build — see docs/GOOGLE_SETUP.md</string>
+    <string name="settings_account_sync_now">Sync now</string>
+    <string name="settings_account_sync_now_body">Merge changes with Google Drive</string>
+    <string name="settings_account_syncing">Syncing…</string>
+    <string name="settings_account_sign_out">Sign out</string>
+    <string name="settings_account_sign_out_body">Keep local data and stop syncing this phone</string>
+    <string name="settings_account_last_synced">Last synced %1$s</string>
+    <string name="settings_account_never_synced">Not synced yet</string>
+    <string name="settings_account_sync_done">Sync complete</string>
+    <string name="settings_account_sync_failed">Sync failed. Check your connection and try again.</string>
+    <string name="settings_account_signed_out">Signed out</string>
+    <string name="settings_account_signed_in">Signed in</string>
+    <string name="settings_account_cloud_info">Your data is stored on this phone and, when signed in, in a hidden app folder in your own Google Drive. The developer cannot see it. The app never holds or moves money.</string>
+    <string name="sync_notification_channel">Google Drive sync</string>
+    <string name="sync_notification_channel_description">Shows progress while EnvelopeX backs up a payment to your Google Drive</string>
+    <string name="sync_notification_title">Syncing EnvelopeX</string>
+    <string name="sync_notification_text">Saving your latest changes to your Google Drive backup…</string>
 
     <!-- Lock -->
     <string name="lock_title">EnvelopeX is locked</string>

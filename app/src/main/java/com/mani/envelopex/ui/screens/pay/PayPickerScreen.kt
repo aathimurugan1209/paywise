@@ -34,7 +34,7 @@ import com.mani.envelopex.ui.design.Spacing
 
 @Composable
 fun PayPickerScreen(
-    onEnvelopeSelected: (Long) -> Unit,
+    onEnvelopeSelected: (String) -> Unit,
     onBack: () -> Unit,
 ) {
     val container = LocalAppContainer.current

@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
 
 data class TransactionFilters(
     val query: String = "",
-    val envelopeId: Long? = null,
+    val envelopeId: String? = null,
     val status: ExpenseStatus? = null,
     val fromMillis: Long? = null,
     val toMillis: Long? = null,
@@ -124,7 +124,7 @@ class TransactionsViewModel(private val container: AppContainer) : ViewModel() {
         filters.value = filters.value.copy(query = query)
     }
 
-    fun setEnvelope(envelopeId: Long?) {
+    fun setEnvelope(envelopeId: String?) {
         filters.value = filters.value.copy(envelopeId = envelopeId)
     }
 
@@ -148,7 +148,7 @@ class TransactionsViewModel(private val container: AppContainer) : ViewModel() {
         filters.value = TransactionFilters()
     }
 
-    fun deleteExpense(expenseId: Long) {
+    fun deleteExpense(expenseId: String) {
         viewModelScope.launch {
             runCatching { container.repository.deleteExpense(expenseId) }
                 .onSuccess { _messages.emit(R.string.transactions_deleted) }
@@ -156,7 +156,7 @@ class TransactionsViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun setExpenseStatus(expenseId: Long, status: ExpenseStatus) {
+    fun setExpenseStatus(expenseId: String, status: ExpenseStatus) {
         viewModelScope.launch {
             runCatching { container.repository.updateExpenseStatus(expenseId, status) }
                 .onSuccess {

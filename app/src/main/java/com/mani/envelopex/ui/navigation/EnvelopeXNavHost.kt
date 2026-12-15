@@ -208,9 +208,10 @@ fun EnvelopeXNavHost() {
             }
             composable(
                 route = Routes.SCANNER,
-                arguments = listOf(navArgument("envelopeId") { type = NavType.LongType }),
+                arguments = listOf(navArgument("envelopeId") { type = NavType.StringType }),
             ) { entry ->
-                val envelopeId = entry.arguments?.getLong("envelopeId") ?: return@composable
+                val envelopeId = entry.arguments?.getString("envelopeId").orEmpty()
+                if (envelopeId.isBlank()) return@composable
                 ScannerScreen(
                     onScanned = { raw ->
                         navController.navigate(Routes.amount(envelopeId, raw))
@@ -221,7 +222,7 @@ fun EnvelopeXNavHost() {
             composable(
                 route = Routes.AMOUNT,
                 arguments = listOf(
-                    navArgument("envelopeId") { type = NavType.LongType },
+                    navArgument("envelopeId") { type = NavType.StringType },
                     navArgument("qr") {
                         type = NavType.StringType
                         defaultValue = ""
@@ -237,8 +238,8 @@ fun EnvelopeXNavHost() {
                 route = Routes.MANUAL,
                 arguments = listOf(
                     navArgument("expenseId") {
-                        type = NavType.LongType
-                        defaultValue = -1L
+                        type = NavType.StringType
+                        defaultValue = ""
                     },
                 ),
             ) {

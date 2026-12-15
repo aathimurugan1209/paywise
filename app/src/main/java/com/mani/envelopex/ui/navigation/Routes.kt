@@ -15,9 +15,9 @@ object Routes {
     const val SCANNER = "scanner/{envelopeId}"
     const val AMOUNT = "amount/{envelopeId}?qr={qr}"
 
-    fun manual(expenseId: Long? = null): String = "manual?expenseId=${expenseId ?: -1L}"
-    fun scanner(envelopeId: Long): String = "scanner/$envelopeId"
-    fun amount(envelopeId: Long, qr: String): String {
+    fun manual(expenseId: String? = null): String = "manual?expenseId=${expenseId.orEmpty()}"
+    fun scanner(envelopeId: String): String = "scanner/$envelopeId"
+    fun amount(envelopeId: String, qr: String): String {
         val encoded = java.net.URLEncoder.encode(qr, "UTF-8").replace("+", "%20")
         return "amount/$envelopeId?qr=$encoded"
     }

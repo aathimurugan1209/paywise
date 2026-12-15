@@ -90,7 +90,7 @@ class NewCycleViewModel(private val container: AppContainer) : ViewModel() {
         )
     }
 
-    fun onPercentChanged(envelopeId: Long, percent: Int) {
+    fun onPercentChanged(envelopeId: String, percent: Int) {
         val current = _state.value
         val entries = current.entries.map {
             if (it.envelope.id == envelopeId) it.copy(percent = percent.coerceIn(0, 100)) else it

@@ -76,8 +76,8 @@ fun TransfersScreen(onBack: () -> Unit) {
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
 
-    var fromId by remember { mutableStateOf<Long?>(null) }
-    var toId by remember { mutableStateOf<Long?>(null) }
+    var fromId by remember { mutableStateOf<String?>(null) }
+    var toId by remember { mutableStateOf<String?>(null) }
     var amountText by remember { mutableStateOf("") }
 
     LaunchedEffect(state.balances) {
@@ -237,8 +237,8 @@ fun TransfersScreen(onBack: () -> Unit) {
 private fun EnvelopeSelector(
     label: String,
     balances: List<EnvelopeBalance>,
-    selectedId: Long?,
-    onSelect: (Long) -> Unit,
+    selectedId: String?,
+    onSelect: (String) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val selected = balances.firstOrNull { it.envelope.id == selectedId }

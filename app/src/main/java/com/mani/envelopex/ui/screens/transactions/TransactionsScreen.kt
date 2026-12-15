@@ -75,7 +75,7 @@ import java.time.ZoneOffset
 
 @Composable
 fun TransactionsScreen(
-    onEditExpense: (Long) -> Unit,
+    onEditExpense: (String) -> Unit,
 ) {
     val container = LocalAppContainer.current
     val viewModel: TransactionsViewModel = viewModel(
@@ -286,8 +286,8 @@ private fun FilterRow(state: TransactionsUiState, viewModel: TransactionsViewMod
 @Composable
 private fun EnvelopeFilterChip(
     envelopes: List<Envelope>,
-    selectedId: Long?,
-    onSelected: (Long?) -> Unit,
+    selectedId: String?,
+    onSelected: (String?) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val selected = envelopes.firstOrNull { it.id == selectedId }
@@ -419,9 +419,9 @@ private fun DateChip(
 @Composable
 private fun TransactionsList(
     state: TransactionsUiState,
-    onEditExpense: (Long) -> Unit,
+    onEditExpense: (String) -> Unit,
     onDelete: (Expense) -> Unit,
-    onStatus: (Long, ExpenseStatus) -> Unit,
+    onStatus: (String, ExpenseStatus) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val envelopeById = state.snapshot?.envelopes?.associateBy { it.id } ?: emptyMap()

@@ -67,13 +67,13 @@ import com.mani.envelopex.util.Money
 
 @Composable
 fun HomeScreen(
-    onPayEnvelope: (Long) -> Unit,
+    onPayEnvelope: (String) -> Unit,
     onAddExpense: () -> Unit,
     onManageEnvelopes: () -> Unit,
     onNewCycle: () -> Unit,
     onViewTransactions: () -> Unit,
     onPendingReview: () -> Unit,
-    onEditExpense: (Long) -> Unit,
+    onEditExpense: (String) -> Unit,
     onViewReport: () -> Unit,
 ) {
     val container = LocalAppContainer.current
@@ -107,16 +107,16 @@ fun HomeScreen(
 private fun HomeContent(
     summary: DashboardSummary,
     pendingCount: Int,
-    onPayEnvelope: (Long) -> Unit,
+    onPayEnvelope: (String) -> Unit,
     onAddExpense: () -> Unit,
     onManageEnvelopes: () -> Unit,
     onNewCycle: () -> Unit,
     onViewTransactions: () -> Unit,
     onPendingReview: () -> Unit,
-    onEditExpense: (Long) -> Unit,
+    onEditExpense: (String) -> Unit,
     onViewReport: () -> Unit,
 ) {
-    val envelopeById: Map<Long, Envelope> = summary.allEnvelopes.associateBy { it.id }
+    val envelopeById: Map<String, Envelope> = summary.allEnvelopes.associateBy { it.id }
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(bottom = 28.dp),

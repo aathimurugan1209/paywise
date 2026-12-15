@@ -7,15 +7,21 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.mani.envelopex.domain.model.ExpenseSource
 import com.mani.envelopex.domain.model.ExpenseStatus
+import com.mani.envelopex.util.newUuid
 import kotlinx.serialization.Serializable
 
+/**
+ * Every synced table has a UUID string primary key, [updatedAt] (epoch millis) and
+ * [isDeleted] (soft-delete tombstone). Balances are never stored; they are always
+ * computed from allocations, expenses and transfers.
+ */
 @Serializable
 @Entity(
     tableName = "envelopes",
-    indices = [Index("isActive"), Index("sortOrder")],
+    indices = [Index("isActive"), Index("sortOrder"), Index("updatedAt")],
 )
 data class EnvelopeEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0L,
+    @PrimaryKey val id: String = newUuid(),
     val name: String,
     val icon: String,
     val colorHex: String,
@@ -24,19 +30,23 @@ data class EnvelopeEntity(
     val isActive: Boolean = true,
     @ColumnInfo(defaultValue = "1")
     val countsTowardDailySpend: Boolean = true,
+    val updatedAt: Long = System.currentTimeMillis(),
+    val isDeleted: Boolean = false,
 )
 
 @Serializable
 @Entity(
     tableName = "month_cycles",
-    indices = [Index(value = ["yearMonth"], unique = true)],
+    indices = [Index("yearMonth"), Index("updatedAt")],
 )
 data class MonthCycleEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0L,
+    @PrimaryKey val id: String = newUuid(),
     val yearMonth: String,
     val salaryAmount: Long,
     val creditDate: Int,
     val startedAt: Long,
+    val updatedAt: Long = System.currentTimeMillis(),
+    val isDeleted: Boolean = false,
 )
 
 @Serializable
@@ -59,14 +69,17 @@ data class MonthCycleEntity(
     indices = [
         Index("monthCycleId"),
         Index("envelopeId"),
-        Index(value = ["monthCycleId", "envelopeId"], unique = true),
+        Index(value = ["monthCycleId", "envelopeId"]),
+        Index("updatedAt"),
     ],
 )
 data class EnvelopeAllocationEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0L,
-    val monthCycleId: Long,
-    val envelopeId: Long,
+    @PrimaryKey val id: String = newUuid(),
+    val monthCycleId: String,
+    val envelopeId: String,
     val allocatedAmount: Long,
+    val updatedAt: Long = System.currentTimeMillis(),
+    val isDeleted: Boolean = false,
 )
 
 @Serializable
@@ -91,12 +104,13 @@ data class EnvelopeAllocationEntity(
         Index("monthCycleId"),
         Index("status"),
         Index("timestamp"),
+        Index("updatedAt"),
     ],
 )
 data class ExpenseEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0L,
-    val envelopeId: Long,
-    val monthCycleId: Long,
+    @PrimaryKey val id: String = newUuid(),
+    val envelopeId: String,
+    val monthCycleId: String,
     val amount: Long,
     val payeeName: String,
     val payeeUpiId: String?,
@@ -107,6 +121,8 @@ data class ExpenseEntity(
     val upiTxnId: String? = null,
     val responseCode: String? = null,
     val createdAt: Long = timestamp,
+    val updatedAt: Long = System.currentTimeMillis(),
+    val isDeleted: Boolean = false,
 )
 
 @Serializable
@@ -137,14 +153,17 @@ data class ExpenseEntity(
         Index("toEnvelopeId"),
         Index("monthCycleId"),
         Index("timestamp"),
+        Index("updatedAt"),
     ],
 )
 data class TransferEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0L,
-    val fromEnvelopeId: Long,
-    val toEnvelopeId: Long,
-    val monthCycleId: Long,
+    @PrimaryKey val id: String = newUuid(),
+    val fromEnvelopeId: String,
+    val toEnvelopeId: String,
+    val monthCycleId: String,
     val amount: Long,
     val timestamp: Long,
     val note: String? = null,
+    val updatedAt: Long = System.currentTimeMillis(),
+    val isDeleted: Boolean = false,
 )

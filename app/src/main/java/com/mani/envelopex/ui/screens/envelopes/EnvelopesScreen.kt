@@ -80,7 +80,7 @@ import com.mani.envelopex.ui.theme.parseColorHex
 import com.mani.envelopex.util.Money
 
 private data class EnvelopeEditor(
-    val id: Long? = null,
+    val id: String? = null,
     val name: String = "",
     val icon: String = "category",
     val colorHex: String = EnvelopeColorChoices.first(),
